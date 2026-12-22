@@ -1,5 +1,7 @@
 """C2: score a from-memory rebuild of `crucible/model.py` against tests/test_model.py.
 
+The registered check was withdrawn and unrun. The scorer remains available.
+
     python scripts/score_c2.py results/c2_rebuild.py   # writes results/c2_rebuild.json
     python scripts/score_c2.py --self-test             # scores the real model.py: 22/22
 
@@ -231,7 +233,7 @@ def main(argv: list[str] | None = None) -> int:
             "pass_at": PASS_AT,
             "hard_fail_below": HARD_FAIL_BELOW,
             "verdict": band(total),
-            "measures": "recall of code read, not code written (CLAUDE.md, Authorship)",
+            "measures": "recall of code read, not code written",
         },
         "tests": [
             {

@@ -14,9 +14,7 @@ for 1.9 GB. Encoding is independent per story, so the work fans out across
 cores; hashing and dedup stay in the parent, which is cheap and keeps the
 duplicate set global.
 
-TWO CONSTANTS ARE OWED TO ADR-0008. `TOKENS_PER_SHARD` and `VAL_FRACTION` are
-defaults with reasons, not decisions: see their comments. CLAUDE.md requires an
-ADR for each, and Phase 3 item 9 is where they land.
+ADR-0008 documents the shard size and validation fraction.
 """
 
 from __future__ import annotations
@@ -40,14 +38,10 @@ DEFAULT_MODEL = ROOT / "models" / "tinystories-2048"
 DEFAULT_OUT = ROOT / "data" / "tokens"
 READ_BYTES = 32 << 20  # 32 MiB of text per read, as scripts/train_tokenizer.py
 
-# 64M tokens = 128 MB per shard. Large enough that per-file overhead is
-# irrelevant at 510M tokens (~8 shards), small enough to memmap one shard on a
-# machine with 2-3 GB free. Owed to ADR-0008.
+# ADR-0008 balances per-file overhead against memory use at 128 MB per shard.
 TOKENS_PER_SHARD = 64 << 20
 
-# 0.5% of ~510M tokens is ~2.5M held-out tokens: enough that eval loss is
-# stable between checkpoints, cheap enough that training loses nothing that
-# matters. Owed to ADR-0008.
+# The 0.5% story split yielded 2,177,071 validation tokens (ADR-0008).
 VAL_FRACTION = 0.005
 VAL_BUCKETS = 100_000  # hash-bucket resolution for the split
 

@@ -1,8 +1,7 @@
 # Re-run one test every time tokenizer.py is saved.
 #
-#   .\scripts\watch.ps1                                   # default target
-#   .\scripts\watch.ps1 tests/test_train.py::test_vocab_size_is_exact
-#   .\scripts\watch.ps1 tests/test_roundtrip.py -x        # extra pytest args
+# Windows PowerShell helper. On Linux, activate the virtual environment and run
+#   ptw . tests/test_train.py::test_vocab_size_exactly_256_is_legal
 #
 # Watch settings live in [tool.pytest-watcher] in pyproject.toml. Ctrl+C stops.
 
