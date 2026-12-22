@@ -2,8 +2,18 @@
 
 [![Tests](https://github.com/hashithhh/crucible/actions/workflows/tests.yml/badge.svg)](https://github.com/hashithhh/crucible/actions/workflows/tests.yml)
 
-Crucible is a 26.2M-parameter language model trained from scratch on TinyStories
-to continue short children's stories.
+I trained a 26.2M-parameter language model from scratch, on one 6 GB laptop GPU, to write short
+children's stories in the style of TinyStories. The [tokenizer](tokenizer.py), [transformer](crucible/model.py) and
+[training loop](scripts/train.py) are written in this
+repository with PyTorch. The tokenizer uses only the standard library.
+
+![The interactive page splitting a sentence into tokens and replaying the merges](docs/images/page.png)
+
+- **Trained in about 2.7 hours** of GPU time on 430M tokens, at a measured 43,662 tokens per second.
+- **Experiments, including one I got wrong.** Four experts cut the loss from 1.86 to 1.77 but trained 24% slower.
+  My prediction of how much size would help was [wrong](#what-the-experiments-found), and it is reported here.
+- **Runs outside this repository.** Bellows, my inference server, runs the trained model. All 4,096
+  compared tokens matched this code.
 
 ## Results
 
