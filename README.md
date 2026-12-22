@@ -1,5 +1,7 @@
 # Crucible
 
+[![Tests](https://github.com/hashithhh/crucible/actions/workflows/tests.yml/badge.svg)](https://github.com/hashithhh/crucible/actions/workflows/tests.yml)
+
 Crucible is a 26.2M-parameter language model trained from scratch on TinyStories
 to continue short children's stories.
 
