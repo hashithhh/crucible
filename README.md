@@ -26,8 +26,8 @@ repository with PyTorch. The tokenizer uses only the standard library.
   [9 of 10 continuations](results/LEDGER.md#c4--coherence-of-sampled-text)
   as grammatical, on topic and free of loops. The registered human judge
   did not score them. The assistant set the thresholds without the owner's
-  review. The strictest reading gave 7 of 10, exactly the pass mark. The scores for
-  each story were not saved, so read the [ten stories](results/c4_samples.md) yourself.
+  review. The strictest reading gave 7 of 10, exactly the pass mark. Read
+  the [ten stories](results/c4_samples.md) and the [reason for each score](results/c4_scores.md).
 - **Training speed.** S25 processed [43,662 tokens per second](results/mfu.json)
   on an RTX 4050 Laptop GPU. That's the median across 692 logged intervals.
   The planned T4 measurement was deferred.
@@ -100,8 +100,13 @@ python -m pip install -e '.[dev,model]' numpy
 CUDA_VISIBLE_DEVICES="" python -m pytest -q
 ```
 
-The repository includes the [generated stories](results/c4_samples.md).
-Generating new ones requires a trained checkpoint, which is excluded from Git.
+To write a story with the trained model, use the same environment. The first run downloads
+the [105 MB weights](https://github.com/hashithhh/crucible/releases/tag/v1.0) and checks them.
+It runs on a CPU.
+
+```bash
+python scripts/try_prompt.py --download --prompt "Once upon a time, a little fox"
+```
 
 ## Further reading
 
