@@ -57,6 +57,12 @@ The fitted exponent was **0.7416**, outside that range. With three parameters
 fitted to four points and less training data per parameter for S25, the exact
 exponent is uncertain.
 
+## Interactive page
+
+[`site/`](site) lets you type text and watch the tokenizer split it, read the ten recorded
+stories and explore the experiments. The page does not run the model. To open it locally, run
+`python3 -m http.server -d site` and visit [localhost:8000](http://localhost:8000).
+
 ## Quick start on Linux
 
 From the repository root, try the saved tokenizer with Python 3.11 or newer.
