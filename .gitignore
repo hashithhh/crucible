@@ -26,3 +26,6 @@ checkpoints/
 # Console output of detached training runs; the per-run .jsonl logs are the record
 results/phase*/*_run.log
 results/phase*/*_run.err
+
+# Local project instructions and review notes
+/private-notes/

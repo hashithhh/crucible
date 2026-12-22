@@ -1,7 +1,6 @@
 """Phase 2 — decoder-only transformer: RMSNorm, RoPE, attention, MLP, KV cache.
 
-Written by Claude (see CLAUDE.md and the git log), against the contracts and
-tests committed in 3f465b1. Constants are recorded in ADR-0007.
+Commit 3f465b1 defines the contracts and tests. Constants are recorded in ADR-0007.
 
 Shape names used throughout:
     B  batch            T  time steps (tokens)      V  vocab size

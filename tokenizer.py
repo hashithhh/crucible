@@ -1,6 +1,5 @@
 """Byte-level BPE tokenizer — Crucible Phase 1.
 
-Written by Claude, not by hand; see CLAUDE.md and the git log.
 Standard library only.
 """
 

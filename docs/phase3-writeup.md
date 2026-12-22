@@ -1,22 +1,12 @@
-# Crucible Phase 3 — training a 26M-parameter model, and the numbers that moved
+# Crucible Phase 3 — training S25 on TinyStories
 
-**Status:** Phase 3 done. C3 passed; C4 passed, 9 / 10; the T4 MFU measurement was deferred as out of scope.
-Repo: `github.com/hashithhh/crucible`
-**Date:** 2026-09-28
+**Date** 2026-09-28
 
-Phase 3 is the training run: take the Phase 1 tokenizer and the Phase 2 transformer, build the
-pipeline between them, and train S25 — 26.2M parameters — on TinyStories until it writes
-coherent text. This is what was built, what was measured, and where the first number was wrong.
-
-**On how this was built:** as in Phases 1 and 2, the code was written by Claude, not by hand, and
-every commit says so. Two further things were Claude's in this phase that are easy to lose track
-of, so I'm stating them here rather than at the end: **the pass marks for both Phase 3 checks were
-set by Claude**, without my review, after I'd left three requests for them unanswered and told it
-to finish the phase. They were written down before the run started, which is the part that
-matters, and the ledger records whose they are. **So was the judgement on the text samples**, in
-the end: it was meant to be mine, and I handed it over. Details in [The honest part](#the-honest-part).
-
----
+The training run used the Phase 1 tokenizer and Phase 2 transformer. The
+[ledger](../results/LEDGER.md) records two checks, held-out loss (C3) and sample
+coherence (C4). Before training, an AI assistant set both thresholds and the C4
+prompts without the owner's review. At the owner's request, an AI assistant also
+scored the samples in place of the registered human judge.
 
 ## What it is
 
@@ -24,11 +14,11 @@ the end: it was meant to be mine, and I handed it over. Details in [The honest p
 |---|---|
 | Model | S25: 8 layers, d_model 512, 8 heads, context 512, 26,223,616 parameters |
 | Data | TinyStories, deduplicated: 432,175,881 tokens, 0.5% held out |
-| Run | one epoch, 6,561 steps × 65,536 tokens, AdamW, cosine to 10% after 200 warmup steps |
+| Run | one epoch by token budget, 6,561 steps × 65,536 tokens, AdamW, cosine to 10% after 200 warmup steps |
 | Hardware | RTX 4050 Laptop (6 GB), bf16 autocast |
-| Held-out loss | **1.3383 nats/token — 0.517 bits/byte** |
+| Held-out loss | **1.3383 nats/token — 0.5172 bits/byte** |
 | C3 (loss) | **pass** (bar 2.60); the non-gating stretch of 2.00 was also met |
-| C4 (text) | **pass**, 9 / 10 (7 / 10 on the strictest reading) — see [Text](#text) |
+| C4 (text) | See [sample scores and change of judge](#text) |
 | MFU | **32.3%** on the local card, against a measured matmul ceiling |
 
 ---
@@ -48,19 +38,17 @@ Encoding the corpus replaced the estimate with a count:
 | Tokens | 510,500,000 | **432,175,881 (−15.3%)** |
 | Tokens per S25 parameter | 19.5 | **16.48** |
 
-The gap is entirely duplicates. Dedup removed 15.1% of stories and 15.3% of tokens, a close enough
-match to say nothing else went missing — and the verification script confirms it exactly: the
-separator token appears 1,799,248 times across the shards, once per unique story. So 19.5 was never
-a real number. It counted the corpus with its repeats included.
+The estimate included repeated stories. The [shard check](../results/shard_verification.json)
+counted 1,799,248 separators, one per unique story. The 16.48 tokens per parameter
+include validation data. Training sampled random windows with replacement for
+[429,981,696 tokens](../results/phase5_scaling.json), or 16.4 per parameter.
 
-**S25 was kept anyway.** The Chinchilla ratio is a compute-optimal argument, for when model size and
-data are both free to move. Here the data is fixed, and shrinking to the 21.6M parameters that
-would restore 20 tokens/param would reach a *worse* loss on the same corpus. Shrinking a model to
-make a ratio come out is optimising the justification rather than the model. ADR-0006 was amended
-rather than rewritten, and the cost is stated in it plainly: S25 sees ~82% of the tokens Chinchilla
-would spend on a model its size.
+[ADR-0006](adr/0006-model-size-and-data.md) kept S25 at roughly 82% of the token budget
+suggested by Chinchilla. Shrinking to 21.6M parameters would restore the target ratio.
+The decision assumed that S25 would reach a lower loss on the same data. No 21.6M
+comparison run tested that assumption.
 
-Encoding itself went from ~97 minutes single-threaded to **7.2 minutes** across 16 worker
+The single-threaded estimate was ~97 minutes. Encoding took **7.2 minutes** across 16 worker
 processes, at 1.0M tokens/s. Dedup and the train/val split both key off one 8-byte hash per story,
 so the split is deterministic and independent of the order the corpus arrives in.
 
@@ -132,11 +120,10 @@ checkpoint:
 | 3 | 3,000 | 4,500 (memory) | 0 — it had just checkpointed |
 | 4 | 4,500 | 6,561, done | — |
 
-Resuming cost 360 steps in total and changed nothing else — same schedule, same data order — which
-is the whole reason item 3.4 insisted on *exact* resume rather than "close enough". At the two
-resumes checked by hand, the first logged loss matched the loss at the stop: 1.474 against a
-held-out 1.4751 at step 3,000, and 1.324 exactly at step 4,500. This was the only kind of failure
-in the phase that was genuinely external, and the one the design had already paid for.
+Resuming cost 360 steps. The [training log](../results/train_log.jsonl) shows the same
+training loss before and after each of the two checked restarts, 1.474 at step 3,000 and
+1.324 at step 4,500. The 1.4751 reported for the validation split at step 3,000 is a
+separate measurement.
 
 ### 5. A 285-minute sleep exposed a metric that lied
 
@@ -169,7 +156,9 @@ before this run — and now does.
 
 ### Loss
 
-Held-out loss over the run, full validation split (2,177,071 tokens) at each eval:
+The validation split contains 2,177,071 tokens. Each evaluation reads it in order
+and [drops the final incomplete batch](../crucible/shards.py). The table shows
+held-out loss at selected steps in the [training log](../results/train_log.jsonl).
 
 | Step | Held-out loss | Step | Held-out loss |
 |---:|---:|---:|---:|
@@ -180,7 +169,7 @@ Held-out loss over the run, full validation split (2,177,071 tokens) at each eva
 | 2,000 | 1.5663 | **6,561 (final)** | **1.3383** |
 
 The curve was still falling at the horizon, but slowly — 0.006 over the last 561 steps, with the
-learning rate already at its 6e-5 floor. ADR-0006 recorded a second partial epoch as the lever if
+learning rate approaching its 6e-5 floor. ADR-0006 recorded a second partial epoch as the lever if
 the curve were still falling *steeply*; it isn't, so that lever isn't pulled.
 
 C3 is scored against baselines measured on the same held-out split **before the model existed**:
@@ -190,7 +179,7 @@ C3 is scored against baselines measured on the same held-out split **before the 
 | Uniform over 2,049 tokens | 7.6251 | 2.947 |
 | Unigram frequencies | 6.0734 | 2.347 |
 | Bigram table, smoothed | 3.6190 | 1.399 |
-| **S25, final checkpoint** | **1.3383** | **0.517** |
+| **S25, final checkpoint** | **1.3383** | **0.5172** |
 
 The registered bar: **hard fail at 3.6190** (a transformer that can't beat a table of pair counts
 has failed to work), **pass at 2.60** (≈1 bit per byte), and a non-gating **stretch at 2.00**.
@@ -204,7 +193,7 @@ best number seen along the way.
 
 The ten C4 prompts were fixed in the ledger before the model was trained. One sample each at
 temperature 0.8, top-p 0.95, up to 200 new tokens, seed 1337 — no re-rolls. All ten are in
-`results/c4_samples.md`, verbatim. The first one, unedited:
+`results/c4_samples.md`, verbatim. The first sample begins as follows.
 
 > **Once upon a time, there was a little girl named Lily.** She loved to eat snacks, especially
 > crackers and cheese. One day, she went to the kitchen and saw her mom washing dishes. She asked
@@ -217,9 +206,17 @@ through a conflict towards a resolution. Not every sample is that tidy — in on
 character who says "I am scared", in another a cake is praised for being "so flexible" — and
 deciding whether those count is what the C4 criteria are for.
 
-**C4: pass, 9 / 10.** Only sample 10 fails outright, on grammar ("flowers and birds that the birds
-had chirped"). On the strictest reading, also failing the wind and the cookie sentence, it is
-7 / 10 — still at the bar. Every call has a written reason in `results/c4_samples.md`.
+**C4 met the threshold with a change of judge.** At the owner's request, an AI assistant
+scored **9 / 10** for grammar, staying on topic and avoiding loops. The registered human
+judge did not score the samples. An AI assistant had set the thresholds without the owner's
+review. The prompts, sampling settings and criteria stayed fixed.
+
+Only sample 10 failed outright, on grammar ("flowers and birds that the birds had chirped").
+The strictest reading also rejects samples 4 and 6, leaving **7 / 10**, exactly the pass mark.
+The [ledger](../results/LEDGER.md#c4--coherence-of-sampled-text) records the verdict and
+change of judge. It refers to written reasons for every score, but the archived
+[sample worksheet](../results/c4_samples.md) still names the planned judge and has a blank
+scoring table. The ten continuations are available there for inspection.
 
 ### Throughput
 
@@ -235,48 +232,29 @@ That is inside the 25–40% band ADR-0006 assumed when it budgeted T4 hours, eve
 smoke measurement had been read as pointing below it. The difference is the denominator. The
 ceiling here was *measured*, with large dense bf16 matmuls on this device, rather than taken from a
 spec sheet. A laptop part's published peak is higher than what it sustains in practice, so an MFU
-computed against the spec sheet would read lower than 32.3% for the same run. I've used the measured
-ceiling because it makes the figure a statement about the training loop rather than about the
-laptop's power and thermal limits — and I'm saying so, so nobody has to guess which one they're
-reading.
+computed against the spec sheet would read lower than 32.3% for the same run. The measured ceiling
+reflects the sustained performance of this laptop under its power and thermal limits.
 
 ---
 
-## The honest part
+## Limits of the checks
 
-**The code is Claude's.** As in Phases 1 and 2. "Trained a small language model with AI
-assistance" is true. "Wrote a training pipeline by hand" is not true of this repo.
-
-**The pass marks are Claude's too.** C3's and C4's thresholds were set by Claude, without my
-review, after I'd left three requests for them unanswered. The ledger says so in both entries
-rather than presenting them as my bar. What made them checks rather than decoration is that they
-were committed to the repo before the run started, and neither was moved once numbers existed —
-including when C3 turned out to be too easy (see above).
-
-**C4 was meant to be the one judgement I didn't delegate, and I delegated it.** The ten samples
-were generated with prompts and settings fixed in the ledger before the model was trained, one
-sample each, no re-rolls, and recorded verbatim. The ledger named me as the judge; I asked Claude to
-score them instead, so the model's builder scored the model's output. The ledger records that
-departure, every call has a written reason, and a strict count is given alongside — both clear
-the bar.
+**Thresholds and judging.** The owner asked for Phase 3 to be completed after three
+requests for thresholds went unanswered. An AI assistant set the C3 and C4 thresholds
+without the owner's review. Both were committed before training and neither changed,
+even when C3 proved easy. C4 lacked the planned independent human assessment.
 
 **Some of the pipeline is only partly exercised.** The fp16 path with a loss scaler exists for
 Kaggle's T4, which has no bfloat16. It was first run by forcing it on the local card: 100 real S25
 steps from the same seed tracked bf16 to within 0.0076. But no gradient overflowed in that window,
 so the scaler never had to skip a step, and it has still never run on an actual T4. MFU was
-measured on the local card only. The T4 figure ADR-0006 said Phase 3 owes was deferred: I scoped
-the project down to what a resume needs, and the local measurement already bounds it. A single
-script for a Kaggle notebook exists if it is ever wanted.
+measured on the local card only. The planned T4 measurement was deferred.
+The [Kaggle script](../scripts/kaggle_t4.py) documents the proposed procedure.
 
-**This is the third phase with a dropped or delegated check**, after the minbpe comparison in
-Phase 1 and the from-memory rebuild in Phase 2. This one is different in kind — the thresholds were
-registered and met, not skipped — but the pattern of the checks drifting towards whoever wrote the
-code is worth saying out loud.
+**Earlier checks.** The Phase 1 minbpe comparison was a reading exercise.
+The Phase 2 rebuild from memory was withdrawn and unrun.
 
----
+## Follow-up experiments
 
-## What's next
-
-Phase 4: ablations on S25 as the dense base. The Phase 3 run is the reference every ablation is
-measured against, which is why its loss curve and its constants are all on the record — and why a
-C3-style bar for Phase 4 can be set against 1.3383 rather than against a bigram table.
+The [ablations](phase4-writeup.md) used S25's configuration for a shorter baseline.
+The [scaling study](phase5-writeup.md) reused the final S25 loss.

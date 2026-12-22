@@ -1,8 +1,6 @@
 # Crucible vs karpathy/minbpe — differences
 
-Phase 1.5 reading exercise (CLAUDE.md, definition of done item 4). Read, not
-run: CLAUDE.md records that a run-based diff against minbpe would measure
-nothing, since the author of both sides (Claude) has minbpe memorised.
+Phase 1.5 compared source code by inspection. The planned differential test was dropped.
 
 - **minbpe:** commit [`1acefe8`](https://github.com/karpathy/minbpe/tree/1acefe89412b20245db5a22d2a02001e547dc602)
   (2024-04-22, `master` at time of reading), files `minbpe/base.py`,
@@ -116,12 +114,10 @@ far easier to read and is explicitly educational: its loop states the BPE
 definition directly, which Crucible's heap and stale-index bookkeeping
 obscure.
 
-*Lineage note.* Crucible's pre-ADR-0005 implementation (written in a Claude
-Cowork session, and replaced before it was ever committed on its own) mirrored
-minbpe's structure closely: `_count_pairs` ↔ `get_stats`, `_apply_merge` ↔
-`merge`, and an encode loop identical to [basic.py:61–73][basic] down to
-`float("inf")` and the membership-check `break`. That is consistent with
-CLAUDE.md's note that Claude has minbpe memorised.
+Before ADR-0005, Crucible's `_count_pairs` and `_apply_merge` corresponded to minbpe's
+`get_stats` and `merge`. The encode loop matched [basic.py:61–73][basic] down to
+`float("inf")` and the membership-check `break`. That version was replaced before
+it was committed on its own.
 
 ## 4. Special tokens
 
@@ -164,11 +160,10 @@ CLAUDE.md's note that Claude has minbpe memorised.
   footgun", and tiktoken does the same. Crucible's default never *misreads*
   text as special, which is the failure the Phase 1 tests guard against, but
   it will silently tokenize a document separator as ordinary characters if the
-  caller forgets `allowed_special`. In the Phase 2 data pipeline, where
-  `<|endoftext|>` appears 21,989 times in the validation file alone, minbpe's
-  choice would catch that mistake and Crucible's will not. Worth revisiting
-  before Phase 2, as its own decision record. minbpe's version is weakened by
-  relying on `assert`.
+  caller forgets `allowed_special`. The validation file contains 21,989 occurrences of
+  `<|endoftext|>`. The [Phase 3 pipeline](../scripts/encode_corpus.py) splits stories
+  before encoding and appends the separator ID explicitly. minbpe relies on `assert`
+  for its check.
 
 ## 5. Exhaustion (ADR-0003)
 

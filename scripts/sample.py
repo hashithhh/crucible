@@ -15,8 +15,8 @@ rather than sampling from an unregistered set.
 One sample per prompt. No re-rolls and no cherry-picking: C4 says so, and a
 script that could quietly re-roll would make the record worthless.
 
-This script scores nothing. C4 is judged by a person reading the ten
-passages, so its only job is to produce an honest record.
+This script produces an unscored worksheet naming the registered human judge.
+The C4 ledger entry records the change of judge and the actual score.
 """
 
 from __future__ import annotations

@@ -1,7 +1,6 @@
 """Phase 2.4 — greedy, temperature, top-k, top-p, and cached generation.
 
-Written by Claude (see CLAUDE.md and the git log), against the contracts and
-tests committed in 3f465b1.
+Commit 3f465b1 defines the contracts and tests.
 
 Convention: each function takes the logits for ONE step, shape (B, V), and
 returns either modified logits of the same shape or chosen ids, (B,).
