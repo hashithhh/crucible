@@ -1,0 +1,105 @@
+:root {
+  color-scheme: light dark;
+  --paper: #faf9f5;
+  --ink: #202324;
+  --sub: #535b60;
+  --rule: #c8cac7;
+  --accent: #214cc1;
+  --wash: #e7edfc;
+  --field: #fff;
+  --mono: ui-monospace, "DejaVu Sans Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #15171b;
+    --ink: #f3f2eb;
+    --sub: #bbc0cb;
+    --rule: #494f59;
+    --accent: #a3bcff;
+    --wash: #253455;
+    --field: #1e2128;
+  }
+}
+* { box-sizing: border-box }
+body {
+  max-width: 1080px;
+  margin: auto;
+  padding: 3rem 5% 5rem;
+  box-sizing: content-box;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+.line { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap }
+h1, h2 { font: normal 2.2rem/1.15 Georgia, serif; letter-spacing: -.035em; margin: 0 }
+h1 { font-size: clamp(2.3rem,6vw,4.3rem); display: flex; align-items: center; gap: .2em }
+h1 svg { color: var(--accent); width: .75em; height: .75em }
+header p { font-size: clamp(1.15rem,2vw,1.42rem); max-width: 48em; margin: 1rem 0 2rem }
+a { color: var(--accent); text-underline-offset: .25em; font-weight: 600 }
+section { border-top: 1px solid var(--ink); padding: 1.65rem 0 2.7rem }
+h3 { margin: 1.7rem 0 .6rem; font-size: 1.25rem }
+p { margin: .8rem 0; max-width: 73ch; color: var(--sub) }
+.columns { display: grid; grid-template-columns: 1.2fr 1fr; gap: 4%; margin-top: 1.5rem; align-items: start }
+.columns > * { min-width: 0 }
+label, #progress { font-weight: 600 }
+textarea, select, button {
+  background: var(--field);
+  color: inherit;
+  border: 1px solid var(--sub);
+  border-radius: 3px;
+  font: inherit;
+  max-width: 100%;
+  padding: .5rem .7rem;
+  min-height: 44px;
+}
+textarea { display: block; width: 100%; margin: .5rem 0; resize: vertical; font: 1.13rem/1.5 var(--mono) }
+.check, figcaption, .note { color: var(--sub); font-weight: 400; font-size: .9rem }
+input { accent-color: var(--accent); width: 1.1rem; height: 1.1rem; vertical-align: middle; margin: 0 .25rem 0 0 }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px }
+button, select, .check, input { cursor: pointer }
+#next, .active { background: var(--accent); color: var(--paper); border-color: var(--accent) }
+button:disabled { opacity: .5; cursor: default }
+button:enabled:hover { text-decoration: underline }
+#count { margin: 1.3rem 0 .7rem; color: var(--accent); font: bold 1rem var(--mono) }
+.strip { display: flex; gap: 4px; flex-wrap: wrap; max-height: 18rem; overflow: auto }
+.strip span { font: 1rem/1.5 var(--mono); padding: .3rem .45rem; text-align: center; overflow-wrap: anywhere; min-width: 2.2rem }
+.strip small { display: block; font-size: .75rem }
+.strip span:not(.active) { background: var(--wash); color: var(--accent) }
+.replay { border-left: 1px solid var(--rule); padding-left: 8% }
+.replay label { font-size: 1.2rem }
+#word { width: 49%; font-family: var(--mono) }
+#pieces { margin-top: 1.5rem }
+#detail { min-height: 3em; overflow-wrap: anywhere; color: var(--ink) }
+#progress { font-variant-numeric: tabular-nums }
+article { max-width: 62ch; white-space: pre-wrap; font: 1.3rem/1.65 Georgia, serif; margin: 1.7rem auto 0 }
+strong { color: var(--accent) }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; margin-top: 1rem }
+th, td { padding: .8rem .3rem; border-bottom: 1px solid var(--rule); text-align: right }
+th:first-child, td:first-child { text-align: left; padding-left: 0 }
+th { color: var(--sub); font-size: .9em; font-weight: 600 }
+figure { margin: 0 }
+#variant { display: block; margin: .5rem 0 }
+#plot { display: block; width: 100%; margin: 1rem 0 .5rem }
+text { font: 12px system-ui; fill: var(--sub) }
+line { stroke: var(--rule) }
+polyline { fill: none; stroke: var(--accent); stroke-width: 2 }
+.baseline { stroke: var(--ink); stroke-dasharray: 4 3 }
+@media (max-width: 800px) {
+  body { padding-top: 1.6rem }
+  .columns { grid-template-columns: 100%; gap: 1.4rem }
+  .replay { border: 0; border-top: 1px solid var(--rule); padding: 1.2rem 0 0 }
+  figure { max-width: 500px }
+  h2 { font-size: 1.9rem }
+}
+@media (max-width: 480px) {
+  table, a { font-size: .875rem }
+  th, td { padding: .7rem .15rem; overflow-wrap: anywhere }
+  article { font-size: 1.16rem }
+}
+
+@media (max-width: 30rem) {
+  table { font-size: .8rem; }
+  th, td { padding-inline: .3rem; }
+  td { white-space: nowrap; }
+  th { overflow-wrap: normal; word-break: normal; }
+}

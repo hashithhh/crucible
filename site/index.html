@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crucible · TinyStories language model</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./page.mjs"></script>
+</head>
+<body>
+<header>
+  <div class="line">
+    <h1><svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true">
+      <path fill="currentColor" d="M11 2h31v9H11zM2 13h18v8H2zm0 10h9v8H2zm11 0h7v8h-7zm-2 10h31v9H11z"/>
+    </svg>Crucible</h1>
+    <a href="https://github.com/hashithhh/crucible">View on GitHub</a>
+  </div>
+  <p>Crucible is a language model<span id="size"></span> trained from scratch on TinyStories to continue children’s stories.</p>
+</header>
+<p id="status" role="status">Loading the tokenizer and recorded results…</p>
+<main hidden>
+  <section>
+    <h2>Tokenizer playground</h2>
+    <div class="columns">
+      <div>
+        <label for="input">Type or paste text</label>
+        <textarea id="input" rows="3" spellcheck="false" dir="auto">Once upon a time, a little fox found a star.</textarea>
+        <label class="check"><input id="allow" type="checkbox"> Treat <code id="marker"></code> as a special token</label>
+        <h3 id="count" aria-live="polite"></h3>
+        <div id="tokens" class="strip" tabindex="0" role="region" aria-label="Tokens and IDs"></div>
+        <p class="note">Each piece shows its ID below. A dot (·) marks a space, ↵ a line break and ⇥ a tab. Bytes that split a character appear in hex.</p>
+      </div>
+      <div class="replay">
+        <div class="line">
+          <label for="word">Replay merges</label>
+          <select id="word"></select>
+        </div>
+        <p>The tokenizer starts with bytes. It picks the pair with the lowest learned ID and joins each occurrence from left to right.</p>
+        <div id="pieces" class="strip" tabindex="0" role="region" aria-label="Current pieces"></div>
+        <p id="detail" aria-live="polite"></p>
+        <div class="line">
+          <span id="progress"></span>
+          <div><button id="prev">Back</button> <button id="next">Next merge</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section>
+    <div class="line">
+      <h2>Stories</h2>
+      <select id="story" aria-label="Choose a story"></select>
+    </div>
+    <p>Each story is a single recorded sample. The prompt is in bold. The model does not run here.</p>
+    <article aria-live="polite"><strong id="prompt"></strong><span id="continuation"></span></article>
+  </section>
+  <section>
+    <h2>Experiments</h2>
+    <p>Loss measures how well the model predicts the next token. Lower is better.</p>
+    <h3>What helped early in training?</h3>
+    <p id="limits"></p>
+    <div class="columns">
+      <table>
+        <thead><tr><th>Training setup</th><th>Held-out loss</th></tr></thead>
+        <tbody id="runs"></tbody>
+      </table>
+      <figure>
+        <label for="variant">Compare training loss</label>
+        <select id="variant"></select>
+        <svg id="plot" viewBox="0 0 360 184" role="img" aria-labelledby="legend"></svg>
+        <figcaption id="legend"></figcaption>
+      </figure>
+    </div>
+    <h3>How much did size help?</h3>
+    <p>Larger models had lower held-out loss, with smaller gains each time. <span id="caveat"></span></p>
+    <table>
+      <thead><tr><th>Model</th><th>Parameters</th><th>Tokens per parameter</th><th>Held-out loss</th></tr></thead>
+      <tbody id="sizes"></tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>
