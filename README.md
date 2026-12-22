@@ -1,5 +1,7 @@
 # Crucible
 
+Sole developer: Hashith Alakunta.
+
 [![Tests](https://github.com/hashithhh/crucible/actions/workflows/tests.yml/badge.svg)](https://github.com/hashithhh/crucible/actions/workflows/tests.yml)
 
 I trained a 26.2M-parameter language model from scratch, on one 6 GB laptop GPU, to write short
