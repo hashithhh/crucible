@@ -9,7 +9,9 @@ children's stories in the style of TinyStories. The [tokenizer](tokenizer.py), [
 [training loop](scripts/train.py) are written in this
 repository with PyTorch. The tokenizer uses only the standard library.
 
-![The interactive page splitting a sentence into tokens and replaying the merges](docs/images/page.png)
+**[Try the tokenizer in your browser](https://hashithhh.github.io/crucible/)** or [download the trained model](https://github.com/hashithhh/crucible/releases/tag/v1.0).
+
+[![The interactive page splitting a sentence into tokens and replaying the merges](docs/images/page.png)](https://hashithhh.github.io/crucible/)
 
 - **Trained in about 2.7 hours** of GPU time on 430M tokens, at a measured 43,662 tokens per second.
 - **Experiments, including one I got wrong.** Four experts cut the loss from 1.86 to 1.77 but trained 24% slower.
@@ -71,7 +73,7 @@ exponent is uncertain.
 
 ## Interactive page
 
-[`site/`](site) lets you type text and watch the tokenizer split it, read the ten recorded
+The [live page](https://hashithhh.github.io/crucible/), built from [`site/`](site), lets you type text and watch the tokenizer split it, read the ten recorded
 stories and explore the experiments. The page does not run the model. To open it locally, run
 `python3 -m http.server -d site` and visit [localhost:8000](http://localhost:8000).
 
