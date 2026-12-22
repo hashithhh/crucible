@@ -496,3 +496,9 @@ output, which is exactly why the procedure named someone else. It is recorded
 here rather than hidden, and it is answered in the only way available after the
 fact: per-sample reasons that anyone can check, and a strict count that still
 clears the bar. The prompts, settings and criteria were not changed.
+
+## Correction — 2026-12-22
+
+The per-sample table and reasons named above were erased from `results/c4_samples.md` by a
+backup commit (33b450a, 2026-10-31). They are restored in `results/c4_scores.md` from commit
+c99b518. No score changed. `results/c4_samples.md` stays unmarked so that a person can score it.

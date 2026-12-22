@@ -1,8 +1,10 @@
 """Ad-hoc, unofficial sampling — NOT part of C4, writes nothing to results/.
 
 Use this to try your own prompts on the trained model. It has zero bearing
-on the registered C4 record (results/c4_samples.*) and touches no files.
+on the registered C4 record (results/c4_samples.*) and touches no
+files except the weights that `--download` saves in checkpoints/.
 
+    python scripts/try_prompt.py --download --prompt "Once upon a time"
     python scripts/try_prompt.py --prompt "hi"
     python scripts/try_prompt.py --prompt "The robot looked at the sky" --tokens 100
 """
@@ -10,7 +12,9 @@ on the registered C4 record (results/c4_samples.*) and touches no files.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import sys
+import urllib.request
 from pathlib import Path
 
 import torch
@@ -22,13 +26,33 @@ from crucible.model import ModelConfig, Transformer  # noqa: E402
 from crucible.sampling import generate  # noqa: E402
 from tokenizer import Tokenizer  # noqa: E402
 
-DEFAULT_CKPT = ROOT / "checkpoints" / "final.pt"
+DEFAULT_CKPT = ROOT / "checkpoints" / "crucible-s25.pt"
+WEIGHTS_URL = (
+    "https://github.com/hashithhh/crucible/releases/download/v1.0/crucible-s25.pt"
+)
+WEIGHTS_SHA256 = "9a8480025962fc89cd214a3af1cfb82851730322f54dbcf04edc3870b0951ab7"
 DEFAULT_MODEL = ROOT / "models" / "tinystories-2048"
+
+
+def download(path: Path, url: str = WEIGHTS_URL, sha: str = WEIGHTS_SHA256) -> None:
+    """Fetch the published weights once and refuse a file that does not match."""
+    if path.is_file():
+        return
+    print(f"downloading {url}")
+    with urllib.request.urlopen(url) as response:
+        data = response.read()
+    if hashlib.sha256(data).hexdigest() != sha:
+        raise ValueError("the downloaded weights do not match the expected checksum")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--prompt", required=True)
+    parser.add_argument(
+        "--download", action="store_true", help="fetch the published weights first"
+    )
     parser.add_argument("--checkpoint", type=Path, default=DEFAULT_CKPT)
     parser.add_argument("--model", type=Path, default=DEFAULT_MODEL)
     parser.add_argument("--tokens", type=int, default=150)
@@ -40,12 +64,14 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
+    if args.download:
+        download(DEFAULT_CKPT)
     if not args.checkpoint.is_file():
-        print(f"no checkpoint at {args.checkpoint}", file=sys.stderr)
+        print(f"no weights at {args.checkpoint}; add --download", file=sys.stderr)
         return 1
 
     device = torch.device(args.device)
-    blob = torch.load(args.checkpoint, map_location="cpu", weights_only=False)
+    blob = torch.load(args.checkpoint, map_location="cpu", weights_only=True)
     model = Transformer(ModelConfig(**blob["model_config"]))
     model.load_state_dict(blob["model"])
     model = model.to(device).eval()
