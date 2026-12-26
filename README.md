@@ -9,6 +9,10 @@ children's stories in the style of TinyStories. The [tokenizer](tokenizer.py), [
 [training loop](scripts/train.py) are written in this
 repository with PyTorch. The tokenizer uses only the standard library.
 
+**Built with AI assistance.** An AI assistant wrote most of the code, including the tokenizer, the transformer
+and the training loop. The idea and direction are mine, and I trained the model on my own laptop.
+I have not yet rebuilt the transformer from memory. The [results ledger](results/LEDGER.md) says so.
+
 **[Try the tokenizer in your browser](https://hashithhh.github.io/crucible/)** or [download the trained model](https://github.com/hashithhh/crucible/releases/tag/v1.0).
 
 [![The interactive page splitting a sentence into tokens and replaying the merges](docs/images/page.png)](https://hashithhh.github.io/crucible/)
